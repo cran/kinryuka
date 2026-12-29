@@ -1,0 +1,165 @@
+---
+title: "Screening, compressing and localising a food security index"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Screening, compressing and localising a food security index}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(kinryuka)
+```
+
+A regional food security index is usually assembled from far more candidate
+indicators than the data can actually support. Several of them are definitionally
+linked, many more move together, and the resulting table invites two opposite
+mistakes: dropping variables until the model is estimable, which throws away
+information and invites accusations of cherry-picking, or keeping everything and
+reporting coefficients that are not identified at all.
+
+This vignette walks through the order in which the package is meant to be used,
+on a simulated district table so that it runs anywhere. Nothing here writes to
+disk.
+
+```{r data}
+districts <- simulate_ikp(n = 200, seed = 2024)
+indicators <- c("rice_yield", "road_density", "poverty_rate",
+                "clean_water", "stunting", "market_access")
+str(districts[, c("district", "ikp", indicators)])
+```
+
+## Separate exact dependence from mere correlation
+
+Two indicators correlated at 0.95 carry different information; two indicators
+that sum to a constant carry the same information twice. The first case is a
+modelling problem, the second is an identification problem, and only the second
+can be settled definitively. `detect_exact_aliases()` settles it with a pivoted
+QR decomposition rather than a correlation threshold.
+
+Suppose the table also records the complement of the poverty rate, as regional
+tables often do.
+
+```{r aliases}
+districts$non_poor_rate <- 100 - districts$poverty_rate
+
+alias <- detect_exact_aliases(
+  districts,
+  c("poverty_rate", "non_poor_rate", indicators)
+)
+alias$keep
+alias$report
+```
+
+The variable listed earlier survives, so the analyst decides which member of an
+alias pair is reported. Because the dropped column is an exact linear function
+of the retained ones, nothing is lost by removing it.
+
+What remains after that is ordinary, approximate collinearity, and that is what
+variance inflation factors measure.
+
+```{r vif}
+compute_vif(districts, indicators)
+```
+
+## Keep every predictor instead of pruning
+
+Having established that no exact alias remains, there is no need to drop the
+merely correlated indicators. `run_pcr_ridge()` fits principal component
+regression with the number of components chosen by cross-validation, and adds a
+ridge benchmark when **glmnet** is available, so the same specification can be
+read under two different forms of regularisation.
+
+```{r pcr}
+fit <- run_pcr_ridge(districts, y = "ikp", x = indicators)
+fit$k_best
+round(fit$r_squared_pcr, 3)
+fit$coefficients
+```
+
+The ordinary least squares column is kept for reference. When an exact alias is
+present it is reported as `NA` with a note, which is the honest result rather
+than an error to be worked around.
+
+## Compress a block into one interpretable score
+
+Where several indicators describe a single pillar, `pc1_index()` reduces the
+block to one score. The sign of a principal component is arbitrary, so the
+orientation is pinned to a reference variable and the result is reproducible
+across runs and across machines.
+
+```{r pc1}
+access <- pc1_index(
+  districts[, c("road_density", "market_access", "clean_water")],
+  orient_with = districts$ikp
+)
+round(access$var_explained, 3)
+round(access$weights, 3)
+```
+
+## Ask whether a grouping is real
+
+Districts are routinely described by island group, by administrative status or
+by a planning typology, and the labels are then treated as if they named
+homogeneous classes. `cluster_factuality()` asks how much of the outcome each
+grouping actually accounts for, and how closely it matches a partition derived
+from the outcome itself.
+
+```{r clusters}
+districts$tercile <- cut(districts$poverty_rate, 3,
+                         labels = c("low", "mid", "high"))
+fact <- cluster_factuality(districts, y = "ikp",
+                           groups = c("island", "tercile"))
+fact$tests
+```
+
+A grouping with a small eta-squared and an Adjusted Rand Index near zero is a
+convenient label, not an empirical class.
+
+## Let the association vary across space
+
+Geographically weighted regression relates one outcome to several predictors.
+When the question is how one *block* of variables relates to another, and
+whether that relationship is the same everywhere, the local analogue is a
+canonical correlation. `gwcca_local()` estimates it at every location with the
+same bisquare or Gaussian kernels used for geographically weighted regression.
+
+```{r gwcca}
+local_cor <- gwcca_local(
+  x = districts[, c("rice_yield", "road_density")],
+  y = districts[, c("poverty_rate", "stunting")],
+  coords = districts[, c("lon", "lat")],
+  bw = 40
+)
+summary(local_cor$cancor1)
+```
+
+As the bandwidth grows the weights approach uniformity and these local estimates
+converge on the global canonical correlation from `stats::cancor()`, which is how
+the implementation is verified in the package tests.
+
+```{r global-check}
+global <- stats::cancor(
+  scale(as.matrix(districts[, c("rice_yield", "road_density")])),
+  scale(as.matrix(districts[, c("poverty_rate", "stunting")]))
+)$cor[1]
+
+wide <- gwcca_local(
+  x = districts[, c("rice_yield", "road_density")],
+  y = districts[, c("poverty_rate", "stunting")],
+  coords = districts[, c("lon", "lat")],
+  bw = 1e7, kernel = "gaussian", adaptive = FALSE
+)
+
+round(c(global = global, local_mean = mean(wide$cancor1)), 4)
+```
+
+## Optional components
+
+Two parts of the package are deliberately kept out of the analytic path. The
+**shiny** application, started with `run_kinryuka_app()`, exposes everything
+above through a browser interface. `llm_advice()` sends a prompt to a chat
+completion endpoint to help draft a narrative around the tables. Neither is
+required by any function here, and neither writes outside the session's
+temporary directory.

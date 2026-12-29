@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Screening, compressing and localising a food security index</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Screening, compressing and localising a
+food security index</h1>
+
+
+
+<p>A regional food security index is usually assembled from far more
+candidate indicators than the data can actually support. Several of them
+are definitionally linked, many more move together, and the resulting
+table invites two opposite mistakes: dropping variables until the model
+is estimable, which throws away information and invites accusations of
+cherry-picking, or keeping everything and reporting coefficients that
+are not identified at all.</p>
+<p>This vignette walks through the order in which the package is meant
+to be used, on a simulated district table so that it runs anywhere.
+Nothing here writes to disk.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>districts <span class="ot">&lt;-</span> <span class="fu">simulate_ikp</span>(<span class="at">n =</span> <span class="dv">200</span>, <span class="at">seed =</span> <span class="dv">2024</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>indicators <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;rice_yield&quot;</span>, <span class="st">&quot;road_density&quot;</span>, <span class="st">&quot;poverty_rate&quot;</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>                <span class="st">&quot;clean_water&quot;</span>, <span class="st">&quot;stunting&quot;</span>, <span class="st">&quot;market_access&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">str</span>(districts[, <span class="fu">c</span>(<span class="st">&quot;district&quot;</span>, <span class="st">&quot;ikp&quot;</span>, indicators)])</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; &#39;data.frame&#39;:    200 obs. of  8 variables:</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt;  $ district     : chr  &quot;District 001&quot; &quot;District 002&quot; &quot;District 003&quot; &quot;District 004&quot; ...</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;  $ ikp          : num  78 71.7 69.5 75 69.5 ...</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt;  $ rice_yield   : num  5.7 4.91 3.42 5.28 6.01 ...</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;  $ road_density : num  1.956 1.837 2.129 2.069 0.279 ...</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;  $ poverty_rate : num  3.94 2.24 5.64 2.01 8.74 6.61 4.27 7.22 -0.27 4.31 ...</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt;  $ clean_water  : num  59 65.5 75 89.2 65 ...</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt;  $ stunting     : num  10.5 12.3 17 13.3 19.4 ...</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt;  $ market_access: num  59.7 56.1 63.8 62.7 78.2 ...</span></span></code></pre></div>
+<div id="separate-exact-dependence-from-mere-correlation" class="section level2">
+<h2>Separate exact dependence from mere correlation</h2>
+<p>Two indicators correlated at 0.95 carry different information; two
+indicators that sum to a constant carry the same information twice. The
+first case is a modelling problem, the second is an identification
+problem, and only the second can be settled definitively.
+<code>detect_exact_aliases()</code> settles it with a pivoted QR
+decomposition rather than a correlation threshold.</p>
+<p>Suppose the table also records the complement of the poverty rate, as
+regional tables often do.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>districts<span class="sc">$</span>non_poor_rate <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">-</span> districts<span class="sc">$</span>poverty_rate</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>alias <span class="ot">&lt;-</span> <span class="fu">detect_exact_aliases</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  districts,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;poverty_rate&quot;</span>, <span class="st">&quot;non_poor_rate&quot;</span>, indicators)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>alias<span class="sc">$</span>keep</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;poverty_rate&quot;  &quot;rice_yield&quot;    &quot;road_density&quot;  &quot;clean_water&quot;  </span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; [5] &quot;stunting&quot;      &quot;market_access&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>alias<span class="sc">$</span>report</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt;        variable                                             reason r_squared</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; 1 non_poor_rate exact linear combination of: poverty_rate (-1.000)         1</span></span></code></pre></div>
+<p>The variable listed earlier survives, so the analyst decides which
+member of an alias pair is reported. Because the dropped column is an
+exact linear function of the retained ones, nothing is lost by removing
+it.</p>
+<p>What remains after that is ordinary, approximate collinearity, and
+that is what variance inflation factors measure.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">compute_vif</span>(districts, indicators)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt;        variable   vif status</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; 1  poverty_rate 1.971     ok</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 2      stunting 1.637     ok</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 3  road_density 1.239     ok</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 4   clean_water 1.150     ok</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 5 market_access 1.130     ok</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 6    rice_yield 1.018     ok</span></span></code></pre></div>
+</div>
+<div id="keep-every-predictor-instead-of-pruning" class="section level2">
+<h2>Keep every predictor instead of pruning</h2>
+<p>Having established that no exact alias remains, there is no need to
+drop the merely correlated indicators. <code>run_pcr_ridge()</code> fits
+principal component regression with the number of components chosen by
+cross-validation, and adds a ridge benchmark when
+<strong>glmnet</strong> is available, so the same specification can be
+read under two different forms of regularisation.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">run_pcr_ridge</span>(districts, <span class="at">y =</span> <span class="st">&quot;ikp&quot;</span>, <span class="at">x =</span> indicators)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>fit<span class="sc">$</span>k_best</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; [1] 6</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">round</span>(fit<span class="sc">$</span>r_squared_pcr, <span class="dv">3</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; [1] 0.681</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>fit<span class="sc">$</span>coefficients</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;        variable beta_pcr beta_ridge beta_ols note</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 1    rice_yield   1.6607     1.5430   1.6607     </span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 2  road_density  -0.0636    -0.0070  -0.0636     </span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 3  poverty_rate  -2.0129    -1.8791  -2.0129     </span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 4   clean_water   1.7063     1.6302   1.7063     </span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 5      stunting  -0.9655    -0.9889  -0.9655     </span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; 6 market_access   0.6364     0.6033   0.6364</span></span></code></pre></div>
+<p>The ordinary least squares column is kept for reference. When an
+exact alias is present it is reported as <code>NA</code> with a note,
+which is the honest result rather than an error to be worked around.</p>
+</div>
+<div id="compress-a-block-into-one-interpretable-score" class="section level2">
+<h2>Compress a block into one interpretable score</h2>
+<p>Where several indicators describe a single pillar,
+<code>pc1_index()</code> reduces the block to one score. The sign of a
+principal component is arbitrary, so the orientation is pinned to a
+reference variable and the result is reproducible across runs and across
+machines.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>access <span class="ot">&lt;-</span> <span class="fu">pc1_index</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  districts[, <span class="fu">c</span>(<span class="st">&quot;road_density&quot;</span>, <span class="st">&quot;market_access&quot;</span>, <span class="st">&quot;clean_water&quot;</span>)],</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">orient_with =</span> districts<span class="sc">$</span>ikp</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="fu">round</span>(access<span class="sc">$</span>var_explained, <span class="dv">3</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; [1] 0.442</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">round</span>(access<span class="sc">$</span>weights, <span class="dv">3</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;  road_density market_access   clean_water </span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;         0.458         0.457         0.086</span></span></code></pre></div>
+</div>
+<div id="ask-whether-a-grouping-is-real" class="section level2">
+<h2>Ask whether a grouping is real</h2>
+<p>Districts are routinely described by island group, by administrative
+status or by a planning typology, and the labels are then treated as if
+they named homogeneous classes. <code>cluster_factuality()</code> asks
+how much of the outcome each grouping actually accounts for, and how
+closely it matches a partition derived from the outcome itself.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>districts<span class="sc">$</span>tercile <span class="ot">&lt;-</span> <span class="fu">cut</span>(districts<span class="sc">$</span>poverty_rate, <span class="dv">3</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                         <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;low&quot;</span>, <span class="st">&quot;mid&quot;</span>, <span class="st">&quot;high&quot;</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>fact <span class="ot">&lt;-</span> <span class="fu">cluster_factuality</span>(districts, <span class="at">y =</span> <span class="st">&quot;ikp&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                           <span class="at">groups =</span> <span class="fu">c</span>(<span class="st">&quot;island&quot;</span>, <span class="st">&quot;tercile&quot;</span>))</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>fact<span class="sc">$</span>tests</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;   grouping n_groups eta_squared kruskal_h  p_value ari_vs_kmeans</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 1   island        6       0.021       3.6 6.14e-01         0.004</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 2  tercile        3       0.269      46.2 9.48e-11         0.046</span></span></code></pre></div>
+<p>A grouping with a small eta-squared and an Adjusted Rand Index near
+zero is a convenient label, not an empirical class.</p>
+</div>
+<div id="let-the-association-vary-across-space" class="section level2">
+<h2>Let the association vary across space</h2>
+<p>Geographically weighted regression relates one outcome to several
+predictors. When the question is how one <em>block</em> of variables
+relates to another, and whether that relationship is the same
+everywhere, the local analogue is a canonical correlation.
+<code>gwcca_local()</code> estimates it at every location with the same
+bisquare or Gaussian kernels used for geographically weighted
+regression.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>local_cor <span class="ot">&lt;-</span> <span class="fu">gwcca_local</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">x =</span> districts[, <span class="fu">c</span>(<span class="st">&quot;rice_yield&quot;</span>, <span class="st">&quot;road_density&quot;</span>)],</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">y =</span> districts[, <span class="fu">c</span>(<span class="st">&quot;poverty_rate&quot;</span>, <span class="st">&quot;stunting&quot;</span>)],</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">coords =</span> districts[, <span class="fu">c</span>(<span class="st">&quot;lon&quot;</span>, <span class="st">&quot;lat&quot;</span>)],</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">bw =</span> <span class="dv">40</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="fu">summary</span>(local_cor<span class="sc">$</span>cancor1)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;  0.2440  0.3773  0.4487  0.4447  0.5030  0.7547</span></span></code></pre></div>
+<p>As the bandwidth grows the weights approach uniformity and these
+local estimates converge on the global canonical correlation from
+<code>stats::cancor()</code>, which is how the implementation is
+verified in the package tests.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>global <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">cancor</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="fu">scale</span>(<span class="fu">as.matrix</span>(districts[, <span class="fu">c</span>(<span class="st">&quot;rice_yield&quot;</span>, <span class="st">&quot;road_density&quot;</span>)])),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="fu">scale</span>(<span class="fu">as.matrix</span>(districts[, <span class="fu">c</span>(<span class="st">&quot;poverty_rate&quot;</span>, <span class="st">&quot;stunting&quot;</span>)]))</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>)<span class="sc">$</span>cor[<span class="dv">1</span>]</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>wide <span class="ot">&lt;-</span> <span class="fu">gwcca_local</span>(</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">x =</span> districts[, <span class="fu">c</span>(<span class="st">&quot;rice_yield&quot;</span>, <span class="st">&quot;road_density&quot;</span>)],</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="at">y =</span> districts[, <span class="fu">c</span>(<span class="st">&quot;poverty_rate&quot;</span>, <span class="st">&quot;stunting&quot;</span>)],</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="at">coords =</span> districts[, <span class="fu">c</span>(<span class="st">&quot;lon&quot;</span>, <span class="st">&quot;lat&quot;</span>)],</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="at">bw =</span> <span class="fl">1e7</span>, <span class="at">kernel =</span> <span class="st">&quot;gaussian&quot;</span>, <span class="at">adaptive =</span> <span class="cn">FALSE</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>)</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">global =</span> global, <span class="at">local_mean =</span> <span class="fu">mean</span>(wide<span class="sc">$</span>cancor1)), <span class="dv">4</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt;     global local_mean </span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt;     0.3417     0.3417</span></span></code></pre></div>
+</div>
+<div id="optional-components" class="section level2">
+<h2>Optional components</h2>
+<p>Two parts of the package are deliberately kept out of the analytic
+path. The <strong>shiny</strong> application, started with
+<code>run_kinryuka_app()</code>, exposes everything above through a
+browser interface. <code>llm_advice()</code> sends a prompt to a chat
+completion endpoint to help draft a narrative around the tables. Neither
+is required by any function here, and neither writes outside the
+session’s temporary directory.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

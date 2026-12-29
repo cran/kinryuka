@@ -1,0 +1,49 @@
+Package: kinryuka
+Type: Package
+Title: Spatial Analytics Toolkit for Food Security Index Modelling
+Version: 0.1.0
+Authors@R: c(
+    person(given = "Rezzy Eko", family = "Caraka",
+           role = c("aut", "cre"), email = "rezzyekocaraka@gmail.com",
+           comment = c(ORCID = "0000-0002-1812-7478")),
+    person(given = "Vijaya", family = "Isnaniawardhani", role = "aut",
+           comment = c(ORCID = "0000-0001-7387-1139")),
+    person(given = "Esa", family = "Prakasa", role = "aut",
+           comment = c(ORCID = "0000-0003-4685-6309")),
+    person(given = "Yudo", family = "Anggoro", role = "aut",
+           comment = c(ORCID = "0000-0002-5300-2523")),
+    person(given = "Rung Ching", family = "Chen", role = "aut",
+           comment = c(ORCID = "0000-0001-7621-1988")))
+Description: Regional food-security analytics built around the Food
+    Security Index (Indeks Ketahanan Pangan) of Indonesian districts.
+    Provides exact linear-alias detection by pivoted QR decomposition,
+    variance inflation factors, first-principal-component composite
+    indices, principal component regression with ridge regression
+    benchmarks, cluster-factuality diagnostics (eta-squared,
+    Kruskal-Wallis test and Adjusted Rand Index; Hubert and Arabie
+    (1985) <doi:10.1007/BF01908075>), exploratory factor analysis, and
+    a self-contained implementation of Geographically Weighted
+    Canonical Correlation Analysis with bisquare or Gaussian kernels.
+    An optional 'shiny' application and an optional large language
+    model advisory helper are included.
+License: GPL-3
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Imports: stats
+Suggests: glmnet, psych, shiny, httr, jsonlite, testthat (>= 3.0.0),
+        knitr, rmarkdown
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+NeedsCompilation: no
+RoxygenNote: 7.3.1
+Packaged: 2026-12-02 03:18:07 UTC; root
+Author: Rezzy Eko Caraka [aut, cre] (ORCID:
+    <https://orcid.org/0000-0002-1812-7478>),
+  Vijaya Isnaniawardhani [aut] (ORCID:
+    <https://orcid.org/0000-0001-7387-1139>),
+  Esa Prakasa [aut] (ORCID: <https://orcid.org/0000-0003-4685-6309>),
+  Yudo Anggoro [aut] (ORCID: <https://orcid.org/0000-0002-5300-2523>),
+  Rung Ching Chen [aut] (ORCID: <https://orcid.org/0000-0001-7621-1988>)
+Maintainer: Rezzy Eko Caraka <rezzyekocaraka@gmail.com>
+Repository: CRAN
+Date/Publication: 2026-12-29 16:50:02 UTC
